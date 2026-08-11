@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دماغ · إمبر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#150909; --bg-1:#1f0e0d; --bg-2:#2a1210;
+    --card:#2c1210; --card-hi:#3a1815;
+    --ember:#ff5a36; --ember-2:#ff8a3d; --crimson:#c8203f;
+    --glow:rgba(255,90,54,.45);
+    --text:#f7ece6; --text-dim:#c79a90; --text-dimmer:#8a5f57;
+    --line:rgba(255,138,61,.16);
+    --good:#7ee081;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Tajawal', sans-serif;
+    background:
+      radial-gradient(1100px 600px at 15% -10%, rgba(200,32,63,.25), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, rgba(255,138,61,.12), transparent 55%),
+      var(--bg-0);
+    color:var(--text); min-height:100vh; overflow-x:hidden;
+  }
+  .hidden{ display:none !important; }
+  @media (prefers-reduced-motion: reduce){ *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; } }
+
+  /* generic modern icon rendering */
+  .nav-btn svg, .icon-btn svg, .stat-icon svg, .fs-btn svg, .ctrl-round svg, .fab svg, .check svg, .mark-svg{
+    stroke-linecap:round; stroke-linejoin:round;
+  }
+
+  #loginScreen{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .login-card{
+    width:min(420px, 92vw); background:linear-gradient(160deg, var(--card), var(--bg-1));
+    border:1px solid var(--line); border-radius:28px; padding:44px 36px; text-align:center;
+    box-shadow:0 30px 80px -20px rgba(0,0,0,.6);
+    animation:loginIn .7s cubic-bezier(.16,1,.3,1);
+  }
+  @keyframes loginIn{ 0%{ opacity:0; transform:translateY(24px) scale(.95);} 100%{ opacity:1; transform:translateY(0) scale(1);} }
+  .login-card .mark{
+    width:64px; height:64px; border-radius:20px; margin:0 auto 20px;
+    background:linear-gradient(140deg, var(--ember), var(--crimson));
+    display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.4rem;
+    box-shadow:0 0 30px var(--glow); animation:markPulse 3s ease-in-out infinite;
+  }
+  @keyframes markPulse{ 0%,100%{ box-shadow:0 0 26px var(--glow); transform:scale(1);} 50%{ box-shadow:0 0 44px var(--glow); transform:scale(1.03);} }
+  .login-card h1{ font-size:1.5rem; margin-bottom:8px; }
+  .login-card p{ color:var(--text-dimmer); font-size:.88rem; margin-bottom:28px; }
+  .login-card input{
+    width:100%; background:rgba(255,255,255,.05); border:1px solid var(--line);
+    color:var(--text); padding:15px 18px; border-radius:14px; font-family:inherit; font-size:1rem;
+    margin-bottom:16px; outline:none; text-align:center; transition:.2s;
+  }
+  .login-card input:focus{ border-color:var(--ember); box-shadow:0 0 0 3px rgba(255,90,54,.15); }
+  .login-card button{
+    width:100%; padding:15px; border:none; border-radius:14px; cursor:pointer;
+    background:linear-gradient(120deg, var(--ember), var(--crimson)); color:#1a0806;
+    font-weight:800; font-size:1rem; transition:.2s;
+  }
+  .login-card button:hover{ transform:translateY(-2px); box-shadow:0 14px 34px -10px var(--glow); }
+  .login-hint{ margin-top:16px; font-size:.75rem; color:var(--text-dimmer); }
+
+  .app{ display:flex; min-height:100vh; max-width:1400px; margin:0 auto; padding:28px; gap:24px; }
+  .sidebar{
+    width:88px; flex-shrink:0; display:flex; flex-direction:column; align-items:center;
+    justify-content:space-between; background:linear-gradient(180deg, var(--bg-1), var(--bg-2));
+    border:1px solid var(--line); border-radius:28px; padding:20px 0; position:sticky; top:28px; height:fit-content;
+  }
+  .avatar{
+    width:44px; height:44px; border-radius:14px;
+    background:linear-gradient(140deg, var(--ember), var(--crimson));
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.95rem;
+    box-shadow:0 0 22px var(--glow);
+  }
+  .nav{ display:flex; flex-direction:column; gap:8px; align-items:center; }
+  .nav-btn{
+    width:52px; height:52px; border-radius:16px; display:flex; align-items:center; justify-content:center;
+    background:transparent; border:1px solid transparent; color:var(--text-dimmer); cursor:pointer;
+    transition:all .25s cubic-bezier(.4,0,.2,1); position:relative;
+  }
+  .nav-btn svg{ width:19px; height:19px; }
+  .nav-btn:hover{ color:var(--text); background:rgba(255,138,61,.08); transform:translateY(-2px); }
+  .nav-btn.active{
+    color:var(--ember-2); background:linear-gradient(160deg, rgba(255,90,54,.22), rgba(200,32,63,.12));
+    border-color:var(--line); box-shadow:0 0 20px rgba(255,90,54,.18);
+  }
+  .nav-btn.active::after{
+    content:''; position:absolute; left:-15px; top:50%; transform:translateY(-50%);
+    width:5px; height:5px; border-radius:50%; background:var(--ember-2); box-shadow:0 0 8px var(--ember-2);
+  }
+  .logout{
+    width:44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+    color:var(--text-dimmer); background:rgba(255,255,255,.03); border:1px solid var(--line); cursor:pointer; transition:.2s;
+  }
+  .logout:hover{ color:var(--ember-2); border-color:var(--ember); }
+
+  .main{ flex:1; min-width:0; }
+  header.top{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:26px; flex-wrap:wrap; gap:14px; }
+  .brand{ text-align:right; }
+  .brand .eyebrow{ font-size:.72rem; color:var(--text-dimmer); letter-spacing:.5px; margin-bottom:4px; }
+  .brand h1{ font-size:1.8rem; font-weight:900; background:linear-gradient(90deg, #fff, var(--ember-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .header-extra{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .live-clock{ background:rgba(255,255,255,.04); border:1px solid var(--line); color:var(--text-dim); font-size:.85rem; padding:9px 18px; border-radius:999px; font-variant-numeric:tabular-nums; }
+  .points-chip{ position:relative; background:linear-gradient(120deg, rgba(255,90,54,.2), rgba(200,32,63,.1)); border:1px solid var(--line); color:var(--ember-2); font-weight:800; font-size:.88rem; padding:9px 20px; border-radius:999px; overflow:visible; }
+  .point-float{ position:absolute; top:-4px; left:50%; transform:translateX(-50%); font-size:.75rem; color:var(--good); font-weight:900; animation:floatUp .9s ease forwards; pointer-events:none; white-space:nowrap; }
+  @keyframes floatUp{ 0%{ opacity:0; transform:translate(-50%,4px);} 25%{opacity:1;} 100%{ opacity:0; transform:translate(-50%,-28px);} }
+
+  .view{ display:none; }
+  .view.active{ display:block; animation:viewIn .45s cubic-bezier(.16,1,.3,1); }
+  @keyframes viewIn{ from{opacity:0; transform:translateY(10px) scale(.99);} to{opacity:1; transform:translateY(0) scale(1);} }
+
+  /* TIMER */
+  .timer-wrap{ display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px 20px; }
+  #fsTarget:fullscreen{ background:var(--bg-0); display:flex; align-items:center; justify-content:center; }
+  #fsTarget:fullscreen .timer-wrap{ transform:scale(1.5); }
+  .row-top{ display:flex; align-items:center; gap:14px; margin-bottom:30px; flex-wrap:wrap; justify-content:center; }
+  .pill{ background:rgba(255,90,54,.12); border:1px solid var(--line); color:var(--ember-2); font-size:.85rem; font-weight:700; padding:8px 22px; border-radius:999px; }
+  .mode-toggle{ display:flex; gap:4px; background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:999px; padding:4px; }
+  .mode-btn{ border:none; background:transparent; color:var(--text-dim); padding:7px 18px; border-radius:999px; font-family:inherit; font-size:.78rem; font-weight:700; cursor:pointer; transition:.2s; }
+  .mode-btn.active{ background:linear-gradient(120deg, var(--ember), var(--crimson)); color:#1a0806; }
+  .timer-info-row{ display:flex; align-items:center; justify-content:center; gap:12px; margin-top:24px; color:var(--text-dimmer); font-size:.85rem; flex-wrap:wrap; }
+  .timer-info-row .dot-sep{ opacity:.45; }
+  .cat-select{ background:rgba(255,255,255,.05); border:1px solid var(--line); color:var(--text-dim); padding:8px 16px; border-radius:999px; font-family:inherit; font-size:.82rem; cursor:pointer; outline:none; }
+  .fs-btn{ width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,.05); border:1px solid var(--line); color:var(--text-dim); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:.2s; }
+  .fs-btn:hover{ color:var(--ember-2); border-color:var(--ember); }
+  .fs-btn svg{ width:16px; height:16px; }
+  .clock{ display:flex; align-items:center; gap:22px; }
+  .digit-group{ display:flex; gap:8px; }
+  .flip-card{
+    position:relative; width:150px; height:200px; perspective:400px;
+    background:linear-gradient(160deg, var(--card-hi), var(--bg-1));
+    border:1px solid var(--line); border-radius:26px;
+    box-shadow: inset 0 0 40px rgba(0,0,0,.5), 0 20px 50px -20px rgba(255,90,54,.35);
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+  }
+  .flip-card::after{ content:''; position:absolute; left:0; right:0; top:50%; height:1px; background:rgba(0,0,0,.6); }
+  .flip-card span{ display:inline-block; font-size:7rem; font-weight:900; color:var(--text); text-shadow:0 0 24px var(--glow); transform-origin:center; }
+  .flip-card.flash span{ animation:flipDigit .4s cubic-bezier(.4,0,.2,1); }
+  @keyframes flipDigit{ 0%{ transform:rotateX(85deg); opacity:0; } 55%{ transform:rotateX(-10deg); opacity:1; } 100%{ transform:rotateX(0deg); opacity:1; } }
+  .colon{ display:flex; flex-direction:column; gap:16px; }
+  .colon i{ display:block; width:9px; height:9px; border-radius:50%; background:var(--ember); box-shadow:0 0 10px var(--glow); }
+  .controls{ display:flex; align-items:center; gap:16px; margin-top:44px; }
+  .ctrl-round{
+    width:60px; height:60px; border-radius:50%; background:rgba(255,255,255,.04); border:1px solid var(--line);
+    color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:.2s;
+  }
+  .ctrl-round:hover{ background:rgba(255,90,54,.15); transform:rotate(-25deg); }
+  .ctrl-round svg{ width:20px; height:20px; }
+  .start-btn{
+    background:linear-gradient(120deg, var(--ember), var(--crimson)); color:#1a0806; font-weight:800; font-size:1rem;
+    padding:16px 60px; border:none; border-radius:999px; cursor:pointer; box-shadow:0 10px 40px -8px var(--glow); transition:transform .2s ease;
+  }
+  .start-btn:hover{ transform:translateY(-2px); }
+  .start-btn.running{ animation:pulseGlow 1.8s ease-in-out infinite; }
+  @keyframes pulseGlow{ 0%,100%{ box-shadow:0 10px 40px -8px var(--glow);} 50%{ box-shadow:0 10px 60px -2px var(--glow);} }
+  .duration-row{ display:flex; align-items:center; gap:10px; margin-top:26px; color:var(--text-dimmer); font-size:.82rem; }
+  .duration-row input{ width:64px; background:rgba(255,255,255,.05); border:1px solid var(--line); color:var(--text); padding:6px 10px; border-radius:10px; text-align:center; font-family:inherit; }
+
+  /* TASKS */
+  .tasks-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px; }
+  .tasks-head .count{ color:var(--text-dimmer); font-size:.9rem; }
+  .tasks-head .count b{ color:var(--ember-2); }
+  .filter-group{ display:flex; gap:6px; flex-wrap:wrap; }
+  .filter-chip{ background:rgba(255,255,255,.04); border:1px solid var(--line); color:var(--text-dim); padding:5px 14px; border-radius:999px; font-size:.75rem; cursor:pointer; transition:.2s; }
+  .filter-chip.active{ background:var(--ember); color:#1a0806; border-color:var(--ember); font-weight:700; }
+  .task-card{
+    display:flex; align-items:center; justify-content:space-between;
+    background:linear-gradient(160deg, var(--card), var(--bg-1)); border:1px solid var(--line); border-radius:20px;
+    padding:20px 26px; margin-bottom:14px; transition:.2s;
+  }
+  .task-card:hover{ border-color:rgba(255,90,54,.4); }
+  .task-card.done{ opacity:.45; }
+  .task-card.done .task-title{ text-decoration:line-through; }
+  .icon-btn{ background:none; border:none; color:var(--text-dimmer); cursor:pointer; display:flex; align-items:center; justify-content:center; width:24px; height:24px; transition:.2s; }
+  .icon-btn:hover{ color:var(--ember-2); transform:scale(1.12); }
+  .task-mid{ flex:1; text-align:right; margin:0 16px; }
+  .task-tag{ display:inline-block; font-size:.68rem; font-weight:700; background:rgba(255,90,54,.15); color:var(--ember-2); padding:3px 12px; border-radius:999px; margin-bottom:8px; margin-left:6px; }
+  .task-tag.urgent{ background:rgba(255,255,255,.12); color:#fff; }
+  .task-title{ font-size:1.15rem; font-weight:700; }
+  .task-sub{ font-size:.82rem; color:var(--text-dimmer); margin-top:4px; }
+  .check{ width:26px; height:26px; border-radius:50%; border:2px solid var(--text-dimmer); display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; transition:.25s cubic-bezier(.4,0,.2,1); }
+  .check.on{ background:var(--ember); border-color:var(--ember); box-shadow:0 0 12px var(--glow); transform:scale(1.08); }
+  .check svg{ width:14px; height:14px; color:#1a0806; opacity:0; transition:.2s; }
+  .check.on svg{ opacity:1; }
+  .empty-state{ text-align:center; padding:60px 20px; color:var(--text-dimmer); }
+  .fab{
+    position:fixed; bottom:36px; left:36px; width:58px; height:58px; border-radius:50%;
+    background:linear-gradient(120deg, var(--ember), var(--crimson)); display:flex; align-items:center; justify-content:center;
+    border:none; cursor:pointer; box-shadow:0 10px 34px -6px var(--glow); color:#1a0806; z-index:20; transition:.2s;
+  }
+  .fab:hover{ transform:scale(1.08) rotate(90deg); }
+  .fab svg{ width:24px; height:24px; }
+
+  /* STATS */
+  .stats-grid{ display:grid; grid-template-columns:1.6fr 1fr; gap:20px; margin-bottom:20px; }
+  .panel{ background:linear-gradient(160deg, var(--card), var(--bg-1)); border:1px solid var(--line); border-radius:24px; padding:26px; }
+  .panel h3{ font-size:1.05rem; margin-bottom:4px; }
+  .panel .sub{ font-size:.78rem; color:var(--text-dimmer); margin-bottom:18px; }
+  .chart{ width:100%; height:220px; }
+  .badge-panel{ text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .badge-panel h3{ font-size:1.1rem; margin-bottom:14px; }
+  .badge-panel h3 b{ color:var(--ember-2); }
+  .flame{ font-size:2.6rem; margin-bottom:14px; filter:drop-shadow(0 0 14px var(--glow)); }
+  .active-tag{ background:rgba(255,90,54,.16); color:var(--ember-2); font-size:.7rem; font-weight:800; padding:6px 18px; border-radius:999px; letter-spacing:1px; }
+  .bar-row{ margin-bottom:16px; }
+  .bar-row .lbl{ display:flex; justify-content:space-between; font-size:.85rem; margin-bottom:6px; color:var(--text-dim); }
+  .bar-track{ height:7px; border-radius:99px; background:rgba(255,255,255,.06); overflow:hidden; }
+  .bar-fill{ height:100%; border-radius:99px; background:linear-gradient(90deg, var(--crimson), var(--ember)); transition:width .5s cubic-bezier(.4,0,.2,1); }
+  .total{ text-align:center; margin-top:20px; padding-top:18px; border-top:1px solid var(--line); }
+  .total .num{ font-size:2rem; font-weight:900; color:var(--ember-2); }
+  .total .lbl{ font-size:.75rem; color:var(--text-dimmer); }
+  .stat-cards{ display:grid; grid-template-columns:1fr; gap:14px; margin-top:18px; }
+  .stat-card{
+    background:linear-gradient(160deg, var(--card), var(--bg-1)); border:1px solid var(--line); border-radius:20px;
+    padding:20px 22px; display:flex; justify-content:space-between; align-items:center;
+  }
+  .stat-card .num{ font-size:1.6rem; font-weight:900; }
+  .stat-card .lbl{ font-size:.78rem; color:var(--text-dimmer); margin-top:4px; }
+  .stat-icon{ width:38px; height:38px; border-radius:12px; background:rgba(255,90,54,.15); display:flex; align-items:center; justify-content:center; color:var(--ember-2); flex-shrink:0; }
+  .stat-icon svg{ width:18px; height:18px; }
+
+  /* PRAYER */
+  .prayer-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin:20px 0; }
+  .prayer-item{ background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:16px; padding:16px; text-align:center; transition:.25s; }
+  .prayer-item:hover{ border-color:rgba(255,90,54,.35); }
+  .prayer-item .p-name{ font-weight:700; color:var(--text-dim); }
+  .prayer-item .p-time{ font-size:1.5rem; font-weight:900; color:var(--ember-2); }
+  .prayer-item .p-icon{ font-size:1.4rem; display:block; margin-bottom:6px; }
+  .p-status{ margin-top:10px; font-size:.72rem; min-height:22px; }
+  .p-wudu{ color:var(--ember-2); font-weight:800; animation:pulseText 1.6s infinite; }
+  .p-done{ color:var(--good); font-weight:800; }
+  .p-skip{ color:var(--text-dimmer); }
+  @keyframes pulseText{ 0%,100%{opacity:1;} 50%{opacity:.45;} }
+  .confirm-row{ display:flex; flex-direction:column; gap:6px; align-items:center; }
+  .mini-btn{ border:none; border-radius:999px; padding:5px 14px; font-size:.7rem; font-weight:800; cursor:pointer; font-family:inherit; transition:.2s; }
+  .mini-btn.yes{ background:var(--ember); color:#1a0806; }
+  .mini-btn.yes:hover{ transform:scale(1.06); }
+  .mini-btn.no{ background:rgba(255,255,255,.08); color:var(--text-dim); }
+  .refresh-btn{ background:rgba(255,255,255,.05); border:1px solid var(--line); color:var(--text); padding:8px 20px; border-radius:999px; cursor:pointer; font-family:inherit; transition:.2s; }
+  .refresh-btn:hover{ border-color:var(--ember); color:var(--ember-2); }
+
+  .wudu-banner{
+    position:fixed; top:-90px; left:50%; transform:translateX(-50%); z-index:90;
+    background:linear-gradient(120deg, var(--ember), var(--crimson)); color:#1a0806; font-weight:800;
+    padding:14px 30px; border-radius:0 0 20px 20px; box-shadow:0 14px 40px -10px rgba(0,0,0,.5);
+    transition:top .5s cubic-bezier(.4,0,.2,1); font-size:.9rem; max-width:92vw; text-align:center;
+  }
+  .wudu-banner.show{ top:0; }
+
+  /* LOG */
+  .log-day{ background:linear-gradient(160deg, var(--card), var(--bg-1)); border:1px solid var(--line); border-radius:20px; margin-bottom:12px; overflow:hidden; transition:.2s; }
+  .log-day-head{ display:flex; justify-content:space-between; align-items:center; padding:18px 24px; cursor:pointer; transition:.2s; flex-wrap:wrap; gap:10px; }
+  .log-day-head:hover{ background:rgba(255,90,54,.06); }
+  .log-day-date{ font-weight:700; }
+  .log-day-meta{ display:flex; align-items:center; gap:10px; color:var(--text-dimmer); font-size:.82rem; }
+  .log-day-meta .bar-track{ width:90px; }
+  .log-day-tasks{ padding:0 24px 18px; display:flex; flex-direction:column; gap:8px; animation:viewIn .3s ease; }
+  .log-task{ display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.03); padding:10px 14px; border-radius:12px; font-size:.88rem; }
+  .log-task-title{ flex:1; }
+  .log-task.done .log-task-title{ text-decoration:line-through; color:var(--text-dimmer); }
+
+  /* REWARDS */
+  .points-hero{ text-align:center; }
+  .points-hero .points-num{ font-size:2.6rem; font-weight:900; color:var(--ember-2); text-shadow:0 0 24px var(--glow); }
+  .points-hero .points-lbl{ font-size:.8rem; color:var(--text-dimmer); }
+  .rewards-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; }
+  .reward-card{ background:linear-gradient(160deg, var(--card), var(--bg-1)); border:1px solid var(--line); border-radius:20px; padding:22px; text-align:center; transition:.25s; }
+  .reward-card:hover{ transform:translateY(-4px); border-color:rgba(255,90,54,.4); }
+  .reward-title{ font-weight:700; font-size:1.05rem; margin-bottom:8px; }
+  .reward-stars{ color:var(--ember-2); font-size:.95rem; letter-spacing:3px; margin-bottom:8px; }
+  .reward-cost{ color:var(--ember-2); font-weight:800; font-size:.85rem; margin-bottom:16px; }
+  .star-select{ display:flex; gap:8px; justify-content:center; font-size:1.9rem; margin-bottom:20px; cursor:pointer; }
+  .star-select .star{ color:rgba(255,255,255,.15); transition:.15s; user-select:none; }
+  .star-select .star.on{ color:var(--ember-2); text-shadow:0 0 12px var(--glow); }
+  .star-select .star:hover{ transform:scale(1.15); }
+  .reward-actions{ display:flex; gap:10px; justify-content:center; align-items:center; }
+  .redeem-btn{ background:linear-gradient(120deg, var(--ember), var(--crimson)); color:#1a0806; border:none; padding:9px 22px; border-radius:999px; font-weight:800; cursor:pointer; font-family:inherit; transition:.2s; }
+  .redeem-btn:disabled{ opacity:.35; cursor:not-allowed; }
+  .redeem-btn:not(:disabled):hover{ transform:scale(1.05); }
+  .points-log-row{ display:flex; justify-content:space-between; padding:10px 4px; border-bottom:1px solid var(--line); font-size:.85rem; }
+  .points-log-row:last-child{ border-bottom:none; }
+  .log-earn span:last-child{ color:var(--good); font-weight:800; }
+  .log-spend span:last-child{ color:var(--ember-2); font-weight:800; }
+
+  /* SYNC */
+  .sync-box{ background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:20px; padding:24px; margin-bottom:20px; }
+  .sync-box textarea{
+    width:100%; padding:14px; border-radius:14px; border:1px solid var(--line);
+    background:rgba(0,0,0,.3); color:var(--text); font-family:monospace; font-size:.78rem; resize:vertical;
+    min-height:90px; margin:14px 0; direction:ltr; text-align:left;
+  }
+  .btn-row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .btn-sync{ padding:11px 26px; border:none; border-radius:999px; font-weight:800; cursor:pointer; transition:.2s; font-family:'Tajawal'; }
+  .btn-export{ background:linear-gradient(120deg, var(--ember), var(--crimson)); color:#1a0806; }
+  .btn-import{ background:rgba(255,255,255,.08); color:var(--text); border:1px solid var(--line); }
+  .btn-sync:hover{ transform:scale(1.02); }
+  .sync-out{ background:rgba(0,0,0,.25); padding:14px; border-radius:12px; word-break:break-all; font-size:.78rem; margin-top:14px; font-family:monospace; direction:ltr; text-align:left; }
+
+  /* Modal */
+  .overlay{ position:fixed; inset:0; background:rgba(10,3,3,.7); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; z-index:50; padding:20px; }
+  .overlay.open{ display:flex; animation:overlayIn .25s ease; }
+  @keyframes overlayIn{ from{opacity:0;} to{opacity:1;} }
+  .modal{ background:linear-gradient(160deg, var(--bg-1), var(--bg-2)); border:1px solid var(--line); border-radius:26px; padding:34px; width:min(520px, 92vw); max-height:88vh; overflow:auto; animation:modalIn .35s cubic-bezier(.16,1,.3,1); }
+  @keyframes modalIn{ from{opacity:0; transform:translateY(16px) scale(.97);} to{opacity:1; transform:translateY(0) scale(1);} }
+  .modal-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; }
+  .modal-head h2{ font-size:1.4rem; }
+  .close-x{ background:none; border:none; color:var(--text-dimmer); cursor:pointer; font-size:1.3rem; transition:.2s; }
+  .close-x:hover{ color:var(--ember-2); transform:rotate(90deg); }
+  .field label{ font-size:.8rem; color:var(--text-dimmer); display:block; margin-bottom:8px; }
+  .field input{ width:100%; background:rgba(255,255,255,.04); border:1px solid var(--line); color:var(--text); padding:14px 16px; border-radius:14px; font-family:inherit; font-size:1rem; margin-bottom:20px; outline:none; }
+  .field input:focus{ border-color:var(--ember); }
+  .field input[type=range]{ padding:0; height:8px; accent-color:var(--ember); margin-bottom:6px; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
+  .chip{ background:rgba(255,255,255,.05); border:1px solid var(--line); color:var(--text-dim); padding:8px 16px; border-radius:999px; font-size:.82rem; cursor:pointer; transition:.2s; }
+  .chip.sel{ background:linear-gradient(120deg, var(--ember), var(--crimson)); color:#1a0806; border-color:transparent; font-weight:700; }
+  .add-now{ width:100%; padding:15px; border:none; border-radius:16px; cursor:pointer; background:linear-gradient(120deg, var(--ember), var(--crimson)); color:#1a0806; font-weight:800; font-size:1rem; transition:.2s; }
+  .add-now:hover{ transform:translateY(-2px); }
+
+  /* TOAST */
+  .toast{
+    position:fixed; bottom:30px; left:50%; transform:translate(-50%,20px); z-index:100;
+    background:linear-gradient(160deg, var(--card-hi), var(--bg-1)); border:1px solid var(--line); color:var(--text);
+    padding:14px 26px; border-radius:999px; font-size:.85rem; opacity:0; transition:all .4s cubic-bezier(.4,0,.2,1);
+    box-shadow:0 20px 50px -14px rgba(0,0,0,.6); white-space:nowrap; max-width:90vw; overflow:hidden; text-overflow:ellipsis;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
+
+  @media (max-width:760px){
+    .app{ flex-direction:column-reverse; padding:16px; }
+    .sidebar{ width:100%; flex-direction:row; border-radius:20px; padding:12px; position:static; overflow-x:auto; }
+    .nav{ flex-direction:row; }
+    .nav-btn.active::after{ display:none; }
+    .flip-card{ width:76px; height:104px; }
+    .flip-card span{ font-size:3.2rem; }
+    .stats-grid{ grid-template-columns:1fr; }
+    .fab{ left:20px; bottom:20px; }
+    .prayer-grid{ grid-template-columns:repeat(3,1fr); }
+    .header-extra{ order:-1; width:100%; justify-content:flex-start; }
+    .rewards-grid{ grid-template-columns:1fr; }
+  }
+  @media (max-width:480px){ .prayer-grid{ grid-template-columns:1fr 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="wudu-banner" id="wuduBanner"></div>
+
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="mark" id="loginMark">إم</div>
+    <h1>اهلاً بيك</h1>
+    <p>اكتب اسمك بس عشان نبدأ — بياناتك هتتحفظ تلقائي بعد كده</p>
+    <input type="text" id="nameInput" placeholder="اسمك...">
+    <button id="loginBtn">دخول</button>
+    <div class="login-hint">مفيش باسورد ولا إيميل — الاسم بس كمعرّف</div>
+  </div>
+</div>
+
+<div class="app hidden" id="appShell">
+  <aside class="sidebar">
+    <div class="avatar" id="sideAvatar">؟</div>
+    <nav class="nav">
+      <button class="nav-btn" data-view="tasks" title="المهام">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      </button>
+      <button class="nav-btn active" data-view="timer" title="المؤقت">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </button>
+      <button class="nav-btn" data-view="stats" title="الإحصائيات">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </button>
+      <button class="nav-btn" data-view="log" title="السجل">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
+      </button>
+      <button class="nav-btn" data-view="prayer" title="مواقيت الصلاة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </button>
+      <button class="nav-btn" data-view="rewards" title="المكافآت">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8"/><path d="M16.5 8a2.5 2.5 0 0 0 0-5C14 3 12 8 12 8"/></svg>
+      </button>
+      <button class="nav-btn" data-view="sync" title="مزامنة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      </button>
+    </nav>
+    <div class="logout" id="logoutBtn" title="تسجيل خروج">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div class="brand">
+        <div class="eyebrow" id="greeting">نظرة عامة على أدائك</div>
+        <h1 id="pageTitle">فترة التركيز</h1>
+      </div>
+      <div class="header-extra">
+        <div class="live-clock" id="liveClock">--:--:-- --</div>
+        <div class="points-chip" id="headerPoints">⭐ 0</div>
+      </div>
+    </header>
+
+    <!-- TIMER -->
+    <section class="view active" id="view-timer">
+      <div id="fsTarget">
+        <div class="timer-wrap">
+          <div class="row-top">
+            <div class="pill">فترة تركيز</div>
+            <div class="mode-toggle" id="modeToggle">
+              <button class="mode-btn active" data-mode="countdown" type="button">تنازلي</button>
+              <button class="mode-btn" data-mode="stopwatch" type="button">تصاعدي</button>
+            </div>
+            <select class="cat-select" id="catSelect">
+              <option value="عام">عام</option>
+              <option value="دراسة">دراسة</option>
+              <option value="شغل">شغل</option>
+              <option value="مشروع">مشروع</option>
+              <option value="شخصي">شخصي</option>
+            </select>
+            <button class="fs-btn" id="fsBtn" title="ملء الشاشة">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            </button>
+          </div>
+          <div class="clock">
+            <div class="digit-group"><div class="flip-card"><span id="min1">2</span></div><div class="flip-card"><span id="min2">5</span></div></div>
+            <div class="colon"><i></i><i></i></div>
+            <div class="digit-group"><div class="flip-card"><span id="sec1">0</span></div><div class="flip-card"><span id="sec2">0</span></div></div>
+          </div>
+          <div class="controls">
+            <button class="ctrl-round" id="resetBtn" title="إعادة">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            </button>
+            <button class="start-btn" id="startBtn">ابدأ</button>
+          </div>
+          <div class="duration-row" id="durationRow"><span>مدة الجلسة:</span><input type="number" id="durationInput" value="25" min="1" max="180"> <span>دقيقة</span></div>
+          <div class="timer-info-row">
+            <span id="timerGregDate">--</span>
+            <span class="dot-sep">•</span>
+            <span id="timerHijriDate">--</span>
+            <span class="dot-sep">•</span>
+            <span id="timerClock">--:--:-- --</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TASKS -->
+    <section class="view" id="view-tasks">
+      <div class="tasks-head">
+        <span class="count">مهامك .. <b id="taskCount">0</b></span>
+        <div class="filter-group" id="filterGroup">
+          <span class="filter-chip active" data-filter="all">الكل</span>
+          <span class="filter-chip" data-filter="pending">قيد التنفيذ</span>
+          <span class="filter-chip" data-filter="done">منجزة</span>
+          <span class="filter-chip" data-filter="urgent">عاجلة</span>
+        </div>
+      </div>
+      <div id="taskList"></div>
+    </section>
+
+    <!-- STATS -->
+    <section class="view" id="view-stats">
+      <div class="stats-grid">
+        <div class="panel">
+          <h3>تحليل التدفق الأسبوعي</h3>
+          <div class="sub">دقائق التركيز الفعلية المسجّلة (آخر 7 أيام)</div>
+          <svg class="chart" id="chartSvg" viewBox="0 0 640 220" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="panel badge-panel">
+          <h3 id="badgeTitle">يلا نبدأ!</h3>
+          <div class="flame" id="badgeFlame">🌱</div>
+          <div class="active-tag" id="badgeTag">NEW WEEK</div>
+        </div>
+      </div>
+      <div class="stats-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="panel">
+          <h3>توزيع الوقت حسب الفئة</h3>
+          <div class="sub">من واقع جلساتك الفعلية</div>
+          <div id="distBars" style="margin-top:18px;"></div>
+          <div class="total"><div class="num" id="totalHours">0</div><div class="lbl">إجمالي ساعات التركيز</div></div>
+        </div>
+        <div class="panel">
+          <h3>الملخص الأسبوعي</h3>
+          <div class="sub">تقييمك بيتحسب أسبوعيًا مش يوميًا</div>
+          <div class="stat-cards">
+            <div class="stat-card">
+              <div><div class="num" id="avgSession">0 د</div><div class="lbl">متوسط مدة الجلسة</div></div>
+              <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            </div>
+            <div class="stat-card">
+              <div><div class="num" id="doneStat">0</div><div class="lbl">مهام منجزة (الأسبوع)</div></div>
+              <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/></svg></div>
+            </div>
+            <div class="stat-card">
+              <div><div class="num" id="rateStat">0%</div><div class="lbl">معدل الإنجاز الأسبوعي</div></div>
+              <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOG -->
+    <section class="view" id="view-log">
+      <div class="tasks-head">
+        <span class="count">أيام مسجّلة .. <b id="logCount">0</b></span>
+        <div class="filter-group" id="logFilterGroup">
+          <span class="filter-chip active" data-logfilter="all">الكل</span>
+          <span class="filter-chip" data-logfilter="pending">لسه ناقص</span>
+          <span class="filter-chip" data-logfilter="done">منجزة</span>
+        </div>
+      </div>
+      <div id="logDaysList"></div>
+    </section>
+
+    <!-- PRAYER -->
+    <section class="view" id="view-prayer">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+        <h2 style="font-size:1.3rem;">🕌 مواقيت الصلاة</h2>
+        <button class="refresh-btn" id="refreshPrayer">تحديث</button>
+      </div>
+      <div class="prayer-grid">
+        <div class="prayer-item"><span class="p-icon">☀️</span><div class="p-name">الفجر</div><div class="p-time" id="pFajr">--:--</div><div class="p-status" id="pstatus-Fajr"></div></div>
+        <div class="prayer-item"><span class="p-icon">🌞</span><div class="p-name">الظهر</div><div class="p-time" id="pDhuhr">--:--</div><div class="p-status" id="pstatus-Dhuhr"></div></div>
+        <div class="prayer-item"><span class="p-icon">🌅</span><div class="p-name">العصر</div><div class="p-time" id="pAsr">--:--</div><div class="p-status" id="pstatus-Asr"></div></div>
+        <div class="prayer-item"><span class="p-icon">🌇</span><div class="p-name">المغرب</div><div class="p-time" id="pMaghrib">--:--</div><div class="p-status" id="pstatus-Maghrib"></div></div>
+        <div class="prayer-item"><span class="p-icon">🌙</span><div class="p-name">العشاء</div><div class="p-time" id="pIsha">--:--</div><div class="p-status" id="pstatus-Isha"></div></div>
+      </div>
+      <div style="text-align:center; color:var(--text-dimmer);" id="hijriDate">بيتم الجلب...</div>
+      <div class="modal-note" style="text-align:center; color:var(--text-dimmer); font-size:.75rem; margin-top:14px;" id="prayerNote"></div>
+      <div class="modal-note" style="text-align:center; color:var(--text-dimmer); font-size:.72rem; margin-top:6px;">قبل كل صلاة بعشر دقايق هيظهر تنبيه وضوء، وبعدها بعشر دقايق هتقدر تأكد إنك صليت وتاخد نقطة.</div>
+    </section>
+
+    <!-- REWARDS -->
+    <section class="view" id="view-rewards">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:14px;">
+        <div class="points-hero">
+          <div class="points-num" id="pointsBalance">0</div>
+          <div class="points-lbl">رصيدك الحالي من النقاط</div>
+        </div>
+        <button class="refresh-btn" id="addRewardBtn">+ إضافة مكافأة</button>
+      </div>
+      <div id="rewardsList" class="rewards-grid"></div>
+      <div class="panel" style="margin-top:24px;">
+        <h3>سجل النقاط</h3>
+        <div class="sub">آخر الحركات — مكسب ولا صرف</div>
+        <div id="pointsLogList"></div>
+      </div>
+    </section>
+
+    <!-- SYNC -->
+    <section class="view" id="view-sync">
+      <h2 style="font-size:1.3rem; margin-bottom:16px;">🔄 نقل البيانات لموقع تاني</h2>
+      <div class="sync-box">
+        <div class="btn-row">
+          <button class="btn-sync btn-export" id="exportBtn">📤 تصدير كرمز</button>
+          <button class="btn-sync btn-import" id="importBtn">📥 استيراد من رمز</button>
+        </div>
+        <textarea id="symbolArea" placeholder="الصق الرمز هنا للاستيراد..."></textarea>
+        <div class="sync-out hidden" id="symbolOutput"></div>
+        <div class="modal-note" style="margin-top:12px;">الرمز ده نسخة مضغوطة من كل بياناتك (مهام، جلسات، سجل، نقاط، مكافآت) — انسخه واحفظه، وعلى أي نسخة تانية من الموقع الصقه واستورد عشان ترجع بياناتك.</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<button class="fab hidden" id="addTaskFab">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-head"><button class="close-x" id="closeModal">✕</button><h2>إضافة مهمة جديدة</h2></div>
+    <div class="field"><label>عنوان المهمة</label><input type="text" id="taskInput" placeholder="اكتب اسم المهمة..."></div>
+    <div class="field"><label>الفئة</label>
+      <div class="chips" id="chipRow">
+        <div class="chip sel" data-cat="عام">عام</div><div class="chip" data-cat="دراسة">دراسة</div>
+        <div class="chip" data-cat="شغل">شغل</div><div class="chip" data-cat="مشروع">مشروع</div><div class="chip" data-cat="شخصي">شخصي</div>
+      </div>
+    </div>
+    <div class="field"><label>الأولوية</label>
+      <div class="chips" id="prioRow">
+        <div class="chip sel" data-prio="عادية">عادية</div><div class="chip" data-prio="عاجلة">عاجلة</div>
+      </div>
+    </div>
+    <button class="add-now" id="addNowBtn">إضافة الآن (Enter)</button>
+  </div>
+</div>
+
+<div class="overlay" id="rewardOverlay">
+  <div class="modal">
+    <div class="modal-head"><button class="close-x" id="closeRewardModal">✕</button><h2>مكافأة جديدة</h2></div>
+    <div class="field"><label>اسم المكافأة</label><input type="text" id="rewardTitleInput" placeholder="مثلاً: نص ساعة يوتيوب"></div>
+    <div class="field">
+      <label>التقييم</label>
+      <div class="star-select" id="rewardStarSelect">
+        <span class="star" data-v="1">★</span>
+        <span class="star" data-v="2">★</span>
+        <span class="star" data-v="3">★</span>
+        <span class="star" data-v="4">★</span>
+        <span class="star" data-v="5">★</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>التكلفة بالنقاط: <span id="rewardCostLabel">10</span> نقطة</label>
+      <input type="range" id="rewardCostInput" min="5" max="90" value="10">
+    </div>
+    <button class="add-now" id="addRewardNowBtn">إضافة المكافأة</button>
+  </div>
+</div>
+
+<script>
+let profile=null, tasks=[], sessions=[], archive={}, points=0, pointsLog=[], prayerLog={}, rewards=[], lastActiveDate=null;
+
+const el = id => document.getElementById(id);
+
+// ---------- DATE HELPERS (local time, not UTC — matters for midnight logic) ----------
+function todayISO(d=new Date()){
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function formatArabicDate(iso){
+  const days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const [y,m,d] = iso.split('-').map(Number);
+  const dt = new Date(y,m-1,d);
+  return `${days[dt.getDay()]}، ${d} ${months[m-1]}`;
+}
+// 12-hour formatting only, everywhere a clock-time is shown
+function format12(hhmm){
+  const clean = String(hhmm).split(' ')[0];
+  let [h,m] = clean.split(':').map(Number);
+  const ampm = h>=12 ? 'م' : 'ص'; // 12 نص الليل = 12 ص، 12 الضهر = 12 م
+  h = h % 12; if(h===0) h=12;
+  return `${h}:${String(m).padStart(2,'0')} ${ampm}`;
+}
+
+// ---------- STORAGE ----------
+async function safeGet(key){
+  try{ const r = await window.storage.get(key, false); return r ? JSON.parse(r.value) : null; }
+  catch(e){ return null; }
+}
+async function safeSet(key, val){
+  try{ await window.storage.set(key, JSON.stringify(val), false); return true; }
+  catch(e){ console.error('storage set failed', key, e); return false; }
+}
+async function safeDelete(key){ try{ await window.storage.delete(key, false); }catch(e){} }
+
+// ---------- TOAST ----------
+function toast(msg){
+  const t=document.createElement('div');
+  t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t);
+  requestAnimationFrame(()=>t.classList.add('show'));
+  setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(),400); }, 3500);
+}
+
+// ---------- BOOT ----------
+async function boot(){
+  profile = await safeGet('profile');
+  if(profile && profile.name) await enterApp();
+  else document.getElementById('loginScreen').classList.remove('hidden');
+}
+document.getElementById('loginBtn').addEventListener('click', doLogin);
+document.getElementById('nameInput').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+async function doLogin(){
+  const val = document.getElementById('nameInput').value.trim();
+  if(!val) return;
+  profile = { name: val };
+  await safeSet('profile', profile);
+  document.getElementById('loginScreen').classList.add('hidden');
+  await enterApp();
+}
+document.getElementById('logoutBtn').addEventListener('click', async ()=>{
+  if(!confirm('تسجيل خروج؟ (بياناتك هتفضل محفوظة، تقدر تدخل تاني بنفس الاسم)')) return;
+  document.getElementById('appShell').classList.add('hidden');
+  document.getElementById('addTaskFab').classList.add('hidden');
+  await safeDelete('profile');
+  profile = null;
+  document.getElementById('nameInput').value='';
+  document.getElementById('loginScreen').classList.remove('hidden');
+});
+
+async function enterApp(){
+  document.getElementById('appShell').classList.remove('hidden');
+  const initial = profile.name.trim()[0] || '؟';
+  document.getElementById('sideAvatar').textContent = initial;
+  document.getElementById('loginMark').textContent = initial;
+  document.getElementById('greeting').textContent = 'أهلاً بيك يا ' + profile.name;
+
+  tasks = (await safeGet('tasks')) || [];
+  sessions = (await safeGet('sessions')) || [];
+  archive = (await safeGet('archive')) || {};
+  const p = await safeGet('points'); points = (typeof p==='number') ? p : 0;
+  pointsLog = (await safeGet('pointsLog')) || [];
+  prayerLog = (await safeGet('prayerLog')) || {};
+  rewards = (await safeGet('rewards')) || [];
+  lastActiveDate = (await safeGet('lastActiveDate')) || todayISO();
+  await safeSet('lastActiveDate', lastActiveDate);
+
+  await checkRollover();
+  renderTasks(); drawStats(); renderLog(); renderRewards(); updatePointsUI();
+  if(el('timerGregDate')) el('timerGregDate').textContent = formatArabicDate(todayISO());
+  updateLiveClock();
+  fetchPrayerTimes();
+}
+
+// ---------- MIDNIGHT ROLLOVER (00:00 = 12 صباحًا → يمسح المهام وبيحفظها في السجل) ----------
+let rolloverInProgress=false;
+async function checkRollover(){
+  if(rolloverInProgress) return;
+  const nowISO = todayISO();
+  if(!lastActiveDate){ lastActiveDate = nowISO; await safeSet('lastActiveDate', lastActiveDate); return; }
+  if(lastActiveDate !== nowISO){
+    rolloverInProgress = true;
+    const doneCount = tasks.filter(t=>t.done).length;
+    archive[lastActiveDate] = { tasks: tasks, doneCount, total: tasks.length };
+    await safeSet('archive', archive);
+    tasks = [];
+    await safeSet('tasks', tasks);
+    lastActiveDate = nowISO;
+    await safeSet('lastActiveDate', lastActiveDate);
+    renderTasks(); renderLog(); drawStats();
+    toast('🌙 الساعة 12 صباحًا — يوم جديد بدأ ومهام إمبارح اتحفظت في السجل');
+    rolloverInProgress = false;
+  }
+}
+
+// ---------- LIVE CLOCK (12-hour format only) ----------
+let hijriTextGlobal='';
+function updateLiveClock(){
+  const now = new Date();
+  let h = now.getHours();
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  const ampm = h>=12 ? 'م' : 'ص';
+  h = h % 12; if(h===0) h=12;
+  const text = `${h}:${m}:${s} ${ampm}`;
+  const clockEl = el('liveClock');
+  if(clockEl) clockEl.textContent = text;
+  const timerClockEl = el('timerClock');
+  if(timerClockEl) timerClockEl.textContent = text;
+  const gregEl = el('timerGregDate');
+  if(gregEl) gregEl.textContent = formatArabicDate(todayISO(now));
+  checkRollover();
+}
+setInterval(updateLiveClock, 1000);
+
+// ---------- NAV ----------
+const navBtns = document.querySelectorAll('.nav-btn');
+const views = document.querySelectorAll('.view');
+const titles = { timer:'فترة التركيز', tasks:'قائمة المهام', stats:'إحصائيات الإنجاز', log:'السجل', prayer:'مواقيت الصلاة', rewards:'المكافآت', sync:'نقل البيانات' };
+navBtns.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    navBtns.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const v = btn.dataset.view;
+    views.forEach(sec=>sec.classList.remove('active'));
+    document.getElementById('view-'+v).classList.add('active');
+    document.getElementById('pageTitle').textContent = titles[v];
+    document.getElementById('addTaskFab').classList.toggle('hidden', v!=='tasks');
+    if(v==='stats') drawStats();
+    if(v==='log') renderLog();
+    if(v==='rewards') renderRewards();
+    if(v==='prayer') renderPrayerStatus();
+  });
+});
+
+// ---------- TIMER (timestamp-based — immune to drift/throttling) ----------
+// timerMode 'countdown': normal countdown (25:00 -> 24:59 -> ... -> 00:00)
+// timerMode 'stopwatch' : counts up from 00:00 with no fixed end
+let timerMode='countdown';
+let totalSeconds=25*60, remaining=25*60, timerRunning=false, sessionCategory='عام';
+let remainingAtSessionStart = 25*60;
+let endTimestamp=null, tickInterval=null;
+let stopwatchElapsed=0, stopwatchBaseElapsed=0, stopwatchElapsedAtSessionStart=0, stopwatchStartTimestamp=null;
+
+function renderTime(){
+  const secs = timerMode==='countdown' ? remaining : stopwatchElapsed;
+  const m=Math.min(99, Math.floor(secs/60)), s=secs%60;
+  const mm=String(m).padStart(2,'0'), ss=String(s).padStart(2,'0');
+  setDigit('min1',mm[0]); setDigit('min2',mm[1]); setDigit('sec1',ss[0]); setDigit('sec2',ss[1]);
+}
+function setDigit(id,val){
+  const span=el(id);
+  if(span.textContent!==val){
+    span.textContent=val;
+    const card=span.parentElement;
+    card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
+  }
+}
+el('durationInput').addEventListener('change', e=>{
+  let mins=parseInt(e.target.value)||25;
+  mins=Math.max(1,Math.min(180,mins));
+  e.target.value=mins;
+  if(!timerRunning){ totalSeconds=mins*60; remaining=totalSeconds; remainingAtSessionStart=remaining; renderTime(); }
+});
+el('catSelect').addEventListener('change', e=> sessionCategory = e.target.value);
+
+document.querySelectorAll('#modeToggle .mode-btn').forEach(btn=>{
+  btn.addEventListener('click', async ()=>{
+    if(btn.dataset.mode===timerMode) return;
+    if(timerRunning) await pauseTimer();
+    await logElapsedAndRebase();
+    document.querySelectorAll('#modeToggle .mode-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    timerMode = btn.dataset.mode;
+    el('durationRow').classList.toggle('hidden', timerMode==='stopwatch');
+    remaining=totalSeconds; remainingAtSessionStart=remaining;
+    stopwatchElapsed=0; stopwatchBaseElapsed=0; stopwatchElapsedAtSessionStart=0;
+    el('startBtn').textContent='ابدأ'; el('startBtn').classList.remove('running');
+    renderTime();
+  });
+});
+
+async function logElapsedAndRebase(){
+  let elapsed = 0;
+  if(timerMode==='countdown'){
+    elapsed = remainingAtSessionStart - remaining;
+    remainingAtSessionStart = remaining;
+  } else {
+    elapsed = stopwatchElapsed - stopwatchElapsedAtSessionStart;
+    stopwatchElapsedAtSessionStart = stopwatchElapsed;
+  }
+  if(elapsed > 0){
+    sessions.push({ id:Date.now(), dateISO: todayISO(), minutes: Math.round(elapsed/60*10)/10, category: sessionCategory });
+    await safeSet('sessions', sessions);
+  }
+}
+
+function tick(){
+  if(timerMode==='countdown'){
+    const msLeft = endTimestamp - Date.now();
+    const newRemaining = Math.max(0, Math.ceil(msLeft/1000));
+    if(newRemaining !== remaining){ remaining = newRemaining; renderTime(); }
+    if(msLeft<=0){ finishTimer(); }
+  } else {
+    const elapsedMs = (Date.now() - stopwatchStartTimestamp) + stopwatchBaseElapsed*1000;
+    const newElapsed = Math.max(0, Math.floor(elapsedMs/1000));
+    if(newElapsed !== stopwatchElapsed){ stopwatchElapsed = newElapsed; renderTime(); }
+  }
+}
+async function finishTimer(){
+  clearInterval(tickInterval); tickInterval=null; timerRunning=false;
+  el('startBtn').textContent='ابدأ'; el('startBtn').classList.remove('running');
+  await logElapsedAndRebase();
+  drawStats();
+}
+function startTimer(){
+  timerRunning=true;
+  if(timerMode==='countdown'){ endTimestamp = Date.now() + remaining*1000; }
+  else { stopwatchStartTimestamp = Date.now(); }
+  el('startBtn').textContent='إيقاف'; el('startBtn').classList.add('running');
+  tickInterval = setInterval(tick, 250);
+}
+async function pauseTimer(){
+  clearInterval(tickInterval); tickInterval=null; timerRunning=false;
+  if(timerMode==='stopwatch'){ stopwatchBaseElapsed = stopwatchElapsed; }
+  el('startBtn').textContent='استكمال'; el('startBtn').classList.remove('running');
+  await logElapsedAndRebase();
+  drawStats();
+}
+el('startBtn').addEventListener('click', async ()=>{
+  if(timerRunning) await pauseTimer(); else startTimer();
+});
+el('resetBtn').addEventListener('click', async ()=>{
+  clearInterval(tickInterval); tickInterval=null; timerRunning=false;
+  await logElapsedAndRebase();
+  if(timerMode==='countdown'){ remaining=totalSeconds; remainingAtSessionStart=remaining; }
+  else { stopwatchElapsed=0; stopwatchBaseElapsed=0; stopwatchElapsedAtSessionStart=0; }
+  renderTime();
+  el('startBtn').textContent='ابدأ'; el('startBtn').classList.remove('running');
+  drawStats();
+});
+el('fsBtn').addEventListener('click', ()=>{
+  const t=el('fsTarget');
+  if(!document.fullscreenElement) t.requestFullscreen().catch(()=>{});
+  else document.exitFullscreen();
+});
+renderTime();
+
+// ---------- POINTS ----------
+async function awardPoint(amount, label){
+  points += amount;
+  pointsLog.push({id:Date.now()+Math.random(), type:'earn', amount, label});
+  await safeSet('points', points);
+  await safeSet('pointsLog', pointsLog);
+  updatePointsUI();
+  floatPoint('+'+amount);
+}
+async function revokePoint(amount, label){
+  points = Math.max(0, points-amount);
+  pointsLog.push({id:Date.now()+Math.random(), type:'un-earn', amount, label});
+  await safeSet('points', points);
+  await safeSet('pointsLog', pointsLog);
+  updatePointsUI();
+}
+async function spendPoints(amount, label){
+  if(points<amount) return false;
+  points -= amount;
+  pointsLog.push({id:Date.now()+Math.random(), type:'spend', amount, label});
+  await safeSet('points', points);
+  await safeSet('pointsLog', pointsLog);
+  updatePointsUI();
+  return true;
+}
+function updatePointsUI(){
+  el('headerPoints').textContent = '⭐ ' + points;
+  if(el('pointsBalance')) el('pointsBalance').textContent = points;
+  renderRewards();
+}
+function floatPoint(text){
+  const badge = el('headerPoints');
+  const span = document.createElement('span');
+  span.className='point-float'; span.textContent=text;
+  badge.appendChild(span);
+  setTimeout(()=>span.remove(), 900);
+}
+
+// ---------- TASKS ----------
+let currentFilter='all';
+function renderTasks(){
+  const list = el('taskList');
+  let filtered = tasks;
+  if(currentFilter==='pending') filtered = tasks.filter(t=>!t.done);
+  else if(currentFilter==='done') filtered = tasks.filter(t=>t.done);
+  else if(currentFilter==='urgent') filtered = tasks.filter(t=>t.priority==='عاجلة' && !t.done);
+
+  list.innerHTML='';
+  if(filtered.length===0){
+    list.innerHTML = '<div class="empty-state">مفيش مهام هنا — دوس على + عشان تضيف</div>';
+  }
+  filtered.forEach(t=>{
+    const card=document.createElement('div');
+    card.className='task-card'+(t.done?' done':'');
+    card.innerHTML = `
+      <div class="check ${t.done?'on':''}" data-id="${t.id}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="task-mid">
+        <span class="task-tag">${escapeHtml(t.cat)}</span>${t.priority==='عاجلة' ? '<span class="task-tag urgent">عاجلة</span>' : ''}
+        <div class="task-title">${escapeHtml(t.title)}</div>
+        <div class="task-sub">${t.done ? 'تم الإنجاز' : 'قيد التنفيذ'}</div>
+      </div>
+      <button class="icon-btn del" data-id="${t.id}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+      </button>`;
+    list.appendChild(card);
+  });
+  el('taskCount').textContent = tasks.length;
+  list.querySelectorAll('.check').forEach(c=>{
+    c.addEventListener('click', async ()=>{
+      const t=tasks.find(x=>x.id==c.dataset.id);
+      t.done=!t.done;
+      if(t.done && !t.pointAwarded){ t.pointAwarded=true; await awardPoint(1, 'مهمة: '+t.title); }
+      else if(!t.done && t.pointAwarded){ t.pointAwarded=false; await revokePoint(1, 'إلغاء: '+t.title); }
+      await safeSet('tasks',tasks); renderTasks(); drawStats();
+    });
+  });
+  list.querySelectorAll('.del').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      tasks=tasks.filter(x=>x.id!=b.dataset.id); await safeSet('tasks',tasks); renderTasks(); drawStats();
+    });
+  });
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+document.querySelectorAll('#filterGroup .filter-chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('#filterGroup .filter-chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active'); currentFilter=chip.dataset.filter; renderTasks();
+  });
+});
+
+const overlay = el('overlay');
+let selectedCat='عام', selectedPrio='عادية';
+el('addTaskFab').addEventListener('click', ()=>{ overlay.classList.add('open'); el('taskInput').focus(); });
+el('closeModal').addEventListener('click', ()=> overlay.classList.remove('open'));
+overlay.addEventListener('click', e=>{ if(e.target===overlay) overlay.classList.remove('open'); });
+document.querySelectorAll('#chipRow .chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('#chipRow .chip').forEach(c=>c.classList.remove('sel'));
+    chip.classList.add('sel'); selectedCat=chip.dataset.cat;
+  });
+});
+document.querySelectorAll('#prioRow .chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('#prioRow .chip').forEach(c=>c.classList.remove('sel'));
+    chip.classList.add('sel'); selectedPrio=chip.dataset.prio;
+  });
+});
+async function submitTask(){
+  const val = el('taskInput').value.trim();
+  if(!val) return;
+  tasks.push({id:Date.now(), title:val, cat:selectedCat, priority:selectedPrio, done:false, pointAwarded:false});
+  el('taskInput').value='';
+  overlay.classList.remove('open');
+  await safeSet('tasks', tasks);
+  renderTasks(); drawStats();
+}
+el('addNowBtn').addEventListener('click', submitTask);
+el('taskInput').addEventListener('keydown', e=>{ if(e.key==='Enter') submitTask(); });
+
+// ---------- STATS (weekly, combines today's live tasks + archived days) ----------
+function getTasksForDate(dateISO){
+  if(dateISO === todayISO()) return tasks;
+  return archive[dateISO] ? archive[dateISO].tasks : [];
+}
+function drawStats(){
+  const days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const now=new Date(); const last7=[];
+  for(let i=6;i>=0;i--){ const d=new Date(now); d.setDate(now.getDate()-i); last7.push({iso: todayISO(d), label: days[d.getDay()]}); }
+  const minutesByDay = last7.map(d => sessions.filter(s=>s.dateISO===d.iso).reduce((a,s)=>a+s.minutes,0));
+  drawChart(minutesByDay, last7.map(d=>d.label));
+
+  const catTotals={}; let grand=0;
+  sessions.forEach(s=>{ catTotals[s.category]=(catTotals[s.category]||0)+s.minutes; grand+=s.minutes; });
+  const distEl = el('distBars'); distEl.innerHTML='';
+  if(grand===0){
+    distEl.innerHTML = '<div style="color:var(--text-dimmer); font-size:.85rem;">لسه مفيش جلسات مسجّلة — كمّل جلسة تركيز عشان يظهر التوزيع.</div>';
+  } else {
+    Object.entries(catTotals).sort((a,b)=>b[1]-a[1]).forEach(([cat,mins])=>{
+      const pct=(mins/grand*100).toFixed(1);
+      const row=document.createElement('div'); row.className='bar-row';
+      row.innerHTML = `<div class="lbl"><span>${escapeHtml(cat)}</span><span>${pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>`;
+      distEl.appendChild(row);
+    });
+  }
+  el('totalHours').textContent = (grand/60).toFixed(2);
+  el('avgSession').textContent = sessions.length ? Math.round(grand/sessions.length)+' د' : '0 د';
+
+  // weekly task completion — this is the number that decides the badge, not any single day
+  let weekDone=0, weekTotal=0;
+  last7.forEach(d=>{
+    const dt = getTasksForDate(d.iso);
+    weekDone += dt.filter(t=>t.done).length;
+    weekTotal += dt.length;
+  });
+  const weekPct = weekTotal ? Math.round(weekDone/weekTotal*100) : 0;
+  el('doneStat').textContent = weekDone;
+  el('rateStat').textContent = weekTotal ? weekPct+'%' : '0%';
+
+  if(weekTotal===0){
+    el('badgeTitle').textContent='يلا نبدأ!'; el('badgeFlame').textContent='🌱'; el('badgeTag').textContent='NEW WEEK';
+  } else if(weekPct>50){
+    el('badgeTitle').innerHTML='تقييم الأسبوع <b>كويس</b> 👏'; el('badgeFlame').textContent='🔥'; el('badgeTag').textContent=`WEEKLY ${weekPct}%`;
+  } else {
+    el('badgeTitle').innerHTML='محتاج <b>خطوة كمان</b>'; el('badgeFlame').textContent='⚡'; el('badgeTag').textContent=`WEEKLY ${weekPct}%`;
+  }
+}
+function drawChart(data, labels){
+  const svg=el('chartSvg'); const w=640,h=220,pad=30;
+  const maxY=Math.max(5,...data); const stepX=(w-pad*2)/(data.length-1);
+  const pts=data.map((v,i)=>[pad+i*stepX, h-pad-(v/maxY)*(h-pad*2)]);
+  let path=`M ${pts[0][0]} ${pts[0][1]}`;
+  for(let i=0;i<pts.length-1;i++){ const [x0,y0]=pts[i],[x1,y1]=pts[i+1]; const mx=(x0+x1)/2; path+=` C ${mx} ${y0}, ${mx} ${y1}, ${x1} ${y1}`; }
+  const area=path+` L ${pts[pts.length-1][0]} ${h-pad} L ${pts[0][0]} ${h-pad} Z`;
+  const dots=pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#ff5a36" stroke="#150909" stroke-width="2"/>`).join('');
+  const lbls=pts.map((p,i)=>`<text x="${p[0]}" y="${h-6}" fill="#8a5f57" font-size="12" text-anchor="middle" font-family="Tajawal">${labels[i]}</text>`).join('');
+  svg.innerHTML = `<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff5a36" stop-opacity="0.35"/><stop offset="100%" stop-color="#ff5a36" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#g1)"/><path d="${path}" fill="none" stroke="#ff5a36" stroke-width="3"/>${dots}${lbls}`;
+}
+
+// ---------- LOG (archived days) ----------
+let currentLogFilter='all';
+function renderLog(){
+  const list = el('logDaysList');
+  const dates = Object.keys(archive).sort().reverse();
+  el('logCount').textContent = dates.length;
+  list.innerHTML='';
+  if(dates.length===0){
+    list.innerHTML = '<div class="empty-state">لسه مفيش أيام اتسجلت في السجل — هتتسجل تلقائيًا كل ما الساعة توصل 12 بالليل</div>';
+    return;
+  }
+  dates.forEach(dateISO=>{
+    const day = archive[dateISO];
+    const total = day.tasks.length, done = day.tasks.filter(t=>t.done).length;
+    const pct = total ? Math.round(done/total*100) : 0;
+    const card = document.createElement('div');
+    card.className='log-day';
+    card.innerHTML = `
+      <div class="log-day-head" data-date="${dateISO}">
+        <div class="log-day-date">${formatArabicDate(dateISO)}</div>
+        <div class="log-day-meta"><span>${done}/${total}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span>${pct}%</span></div>
+      </div>
+      <div class="log-day-tasks hidden" id="logtasks-${dateISO}"></div>
+    `;
+    list.appendChild(card);
+  });
+  list.querySelectorAll('.log-day-head').forEach(h=>{
+    h.addEventListener('click', ()=>{
+      const d = h.dataset.date;
+      const box = el('logtasks-'+d);
+      const wasHidden = box.classList.contains('hidden');
+      list.querySelectorAll('.log-day-tasks').forEach(b=>b.classList.add('hidden'));
+      if(wasHidden){ renderLogDayTasks(d, box); box.classList.remove('hidden'); }
+    });
+  });
+}
+function renderLogDayTasks(dateISO, box){
+  const day = archive[dateISO];
+  let tlist = day.tasks;
+  if(currentLogFilter==='pending') tlist = tlist.filter(t=>!t.done);
+  else if(currentLogFilter==='done') tlist = tlist.filter(t=>t.done);
+  if(tlist.length===0){ box.innerHTML='<div class="empty-state" style="padding:20px;">مفيش مهام تطابق الفلتر ده في اليوم ده</div>'; return; }
+  box.innerHTML = tlist.map(t=>`
+    <div class="log-task ${t.done?'done':''}">
+      <span>${t.done?'✅':'⭕'}</span>
+      <span class="log-task-title">${escapeHtml(t.title)}</span>
+      <span class="task-tag">${escapeHtml(t.cat)}</span>
+    </div>`).join('');
+}
+document.querySelectorAll('#logFilterGroup .filter-chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('#logFilterGroup .filter-chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active'); currentLogFilter = chip.dataset.logfilter;
+    document.querySelectorAll('.log-day-tasks').forEach(box=>{
+      if(!box.classList.contains('hidden')){
+        renderLogDayTasks(box.id.replace('logtasks-',''), box);
+      }
+    });
+  });
+});
+
+// ---------- REWARDS ----------
+function renderRewards(){
+  const list = el('rewardsList');
+  if(!list) return;
+  list.innerHTML='';
+  if(rewards.length===0){
+    list.innerHTML = '<div class="empty-state">لسه مفيش مكافآت — دوس "إضافة مكافأة" وحط حاجة تحفزك 🎯</div>';
+  }
+  rewards.forEach(r=>{
+    const card=document.createElement('div');
+    card.className='reward-card';
+    const starsN = Math.max(0, Math.min(5, r.stars||0));
+    const starsHtml = '★'.repeat(starsN) + '☆'.repeat(5-starsN);
+    card.innerHTML = `
+      <div class="reward-title">${escapeHtml(r.title)}</div>
+      <div class="reward-stars">${starsHtml}</div>
+      <div class="reward-cost">${r.cost} نقطة</div>
+      <div class="reward-actions">
+        <button class="redeem-btn" data-id="${r.id}" ${points<r.cost?'disabled':''}>استبدال</button>
+        <button class="icon-btn del-reward" data-id="${r.id}" title="حذف">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        </button>
+      </div>`;
+    list.appendChild(card);
+  });
+  list.querySelectorAll('.redeem-btn').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      const r = rewards.find(x=>x.id==b.dataset.id);
+      if(!r) return;
+      const ok = await spendPoints(r.cost, 'مكافأة: '+r.title);
+      if(ok) toast('🎉 استمتع بـ ' + r.title);
+      else toast('نقاطك لسه مش كفاية لـ ' + r.title);
+    });
+  });
+  list.querySelectorAll('.del-reward').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      rewards = rewards.filter(x=>x.id!=b.dataset.id);
+      await safeSet('rewards', rewards);
+      renderRewards();
+    });
+  });
+  renderPointsLog();
+}
+function renderPointsLog(){
+  const box = el('pointsLogList');
+  if(!box) return;
+  if(pointsLog.length===0){ box.innerHTML='<div class="empty-state" style="padding:20px;">مفيش حركات نقاط لسه</div>'; return; }
+  const recent = [...pointsLog].reverse().slice(0,25);
+  box.innerHTML = recent.map(p=>{
+    const sign = p.type==='spend' ? '-' : '+';
+    const cls = p.type==='spend' ? 'log-spend' : 'log-earn';
+    return `<div class="points-log-row ${cls}"><span>${escapeHtml(p.label||'')}</span><span>${sign}${p.amount}</span></div>`;
+  }).join('');
+}
+const rewardOverlay = el('rewardOverlay');
+let selectedStars = 3;
+function updateStarSelectUI(){
+  document.querySelectorAll('#rewardStarSelect .star').forEach(s=>{
+    s.classList.toggle('on', parseInt(s.dataset.v) <= selectedStars);
+  });
+}
+document.querySelectorAll('#rewardStarSelect .star').forEach(s=>{
+  s.addEventListener('click', ()=>{ selectedStars = parseInt(s.dataset.v); updateStarSelectUI(); });
+});
+updateStarSelectUI();
+el('addRewardBtn').addEventListener('click', ()=>{ rewardOverlay.classList.add('open'); el('rewardTitleInput').focus(); });
+el('closeRewardModal').addEventListener('click', ()=> rewardOverlay.classList.remove('open'));
+rewardOverlay.addEventListener('click', e=>{ if(e.target===rewardOverlay) rewardOverlay.classList.remove('open'); });
+el('rewardCostInput').addEventListener('input', e=> el('rewardCostLabel').textContent = e.target.value);
+el('addRewardNowBtn').addEventListener('click', async ()=>{
+  const title = el('rewardTitleInput').value.trim();
+  if(!title) return;
+  const cost = Math.max(5, Math.min(90, parseInt(el('rewardCostInput').value)||5));
+  rewards.push({id:Date.now(), title, cost, stars: selectedStars});
+  await safeSet('rewards', rewards);
+  el('rewardTitleInput').value=''; el('rewardCostInput').value=10; el('rewardCostLabel').textContent='10';
+  selectedStars=3; updateStarSelectUI();
+  rewardOverlay.classList.remove('open');
+  renderRewards();
+  toast('✅ اتضافت المكافأة');
+});
+
+// ---------- PRAYER TIMES (real API; 12-hour display; wudu + confirmation flow) ----------
+const prayerMeta = [
+  {key:'Fajr', label:'الفجر'}, {key:'Dhuhr', label:'الظهر'}, {key:'Asr', label:'العصر'},
+  {key:'Maghrib', label:'المغرب'}, {key:'Isha', label:'العشاء'}
+];
+let prayerTimesRaw = null;
+let prayerStatusInterval = null;
+
+function prayerTimeToDate(hhmm){
+  const clean = String(hhmm).split(' ')[0];
+  const [h,m] = clean.split(':').map(Number);
+  const d = new Date(); d.setHours(h,m,0,0); return d;
+}
+
+async function fetchPrayerTimes(){
+  el('prayerNote').textContent = 'بيتم الجلب من Aladhan API...';
+  try{
+    let lat=30.0444, lng=31.2357; // Cairo fallback
+    if(navigator.geolocation){
+      const pos = await new Promise(resolve=>{ navigator.geolocation.getCurrentPosition(resolve, ()=>resolve(null), {timeout:5000}); });
+      if(pos){ lat=pos.coords.latitude; lng=pos.coords.longitude; }
+    }
+    const d=new Date();
+    const dd=String(d.getDate()).padStart(2,'0'), mm=String(d.getMonth()+1).padStart(2,'0'), yyyy=d.getFullYear();
+    const dateStr = `${dd}-${mm}-${yyyy}`; // Aladhan expects DD-MM-YYYY
+    const url = `https://api.aladhan.com/v1/timings/${dateStr}?latitude=${lat}&longitude=${lng}&method=5`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if(data.code===200){
+      const t=data.data.timings;
+      prayerTimesRaw = { Fajr:t.Fajr, Dhuhr:t.Dhuhr, Asr:t.Asr, Maghrib:t.Maghrib, Isha:t.Isha };
+      el('pFajr').textContent=format12(t.Fajr); el('pDhuhr').textContent=format12(t.Dhuhr);
+      el('pAsr').textContent=format12(t.Asr); el('pMaghrib').textContent=format12(t.Maghrib); el('pIsha').textContent=format12(t.Isha);
+      const h=data.data.date.hijri;
+      hijriTextGlobal = `${h.day} ${h.month.ar} ${h.year} هـ`;
+      el('hijriDate').textContent = hijriTextGlobal;
+      if(el('timerHijriDate')) el('timerHijriDate').textContent = hijriTextGlobal;
+      el('prayerNote').textContent = '';
+      renderPrayerStatus();
+      if(!prayerStatusInterval) prayerStatusInterval = setInterval(renderPrayerStatus, 20000);
+    } else { el('prayerNote').textContent='الخدمة ردّت بخطأ، جرّب تاني.'; }
+  }catch(e){ el('prayerNote').textContent='مقدرناش نجيب المواقيت — تأكد من الاتصال بالإنترنت.'; }
+}
+el('refreshPrayer').addEventListener('click', fetchPrayerTimes);
+
+function renderPrayerStatus(){
+  if(!prayerTimesRaw) return;
+  const nowISO = todayISO();
+  const now = new Date();
+  const dayLog = prayerLog[nowISO] || {};
+  let wuduMsg = null;
+  prayerMeta.forEach(p=>{
+    const raw = prayerTimesRaw[p.key];
+    if(!raw) return;
+    const pTime = prayerTimeToDate(raw);
+    const wuduStart = new Date(pTime.getTime() - 10*60000);
+    const confirmStart = new Date(pTime.getTime() + 10*60000);
+    const box = el('pstatus-'+p.key);
+    if(!box) return;
+    const answered = dayLog[p.key];
+    if(answered==='yes'){
+      box.innerHTML = '<span class="p-done">✅ تمت (+1)</span>';
+    } else if(answered==='no'){
+      box.innerHTML = '<span class="p-skip">⭕ لسه</span>';
+    } else if(now >= confirmStart){
+      box.innerHTML = `<div class="confirm-row"><span>صليت؟</span><span><button class="mini-btn yes" data-p="${p.key}">نعم</button> <button class="mini-btn no" data-p="${p.key}">لأ</button></span></div>`;
+    } else if(now >= wuduStart && now < pTime){
+      box.innerHTML = '<span class="p-wudu">🕋 وقت الوضوء</span>';
+      wuduMsg = `قرب معاد صلاة ${p.label} — استعد بالوضوء`;
+    } else {
+      box.innerHTML='';
+    }
+  });
+  const banner = el('wuduBanner');
+  if(wuduMsg){ banner.textContent = '🕋 ' + wuduMsg; banner.classList.add('show'); }
+  else banner.classList.remove('show');
+  document.querySelectorAll('.mini-btn').forEach(b=>{
+    b.onclick = ()=> answerPrayer(nowISO, b.dataset.p, b.classList.contains('yes') ? 'yes' : 'no', prayerMeta.find(p=>p.key===b.dataset.p).label);
+  });
+}
+async function answerPrayer(dateISO, prayerKey, answer, label){
+  prayerLog[dateISO] = prayerLog[dateISO] || {};
+  prayerLog[dateISO][prayerKey] = answer;
+  await safeSet('prayerLog', prayerLog);
+  if(answer==='yes'){ await awardPoint(1, 'صلاة ' + label); toast('✅ تقبّل الله — نقطة جديدة'); }
+  renderPrayerStatus();
+}
+
+// ---------- SYNC (compact export/import "symbol" — carries every data type) ----------
+function b64encode(str){ return btoa(unescape(encodeURIComponent(str))); }
+function b64decode(str){ return decodeURIComponent(escape(atob(str))); }
+function checksum(s){ let h=0; for(let i=0;i<s.length;i++){ h=(h<<5)-h+s.charCodeAt(i)|0; } return (h>>>0).toString(16).padStart(8,'0'); }
+
+el('exportBtn').addEventListener('click', ()=>{
+  const json = JSON.stringify({ profile, tasks, sessions, archive, points, pointsLog, prayerLog, rewards, lastActiveDate });
+  const encoded = b64encode(json);
+  const symbol = checksum(encoded) + '-' + encoded;
+  const out = el('symbolOutput');
+  out.classList.remove('hidden');
+  out.innerHTML = `<div>${symbol}</div><button class="btn-sync btn-export" style="margin-top:10px;" id="copySymbolBtn">نسخ الرمز</button>`;
+  document.getElementById('copySymbolBtn').addEventListener('click', async ()=>{
+    try{ await navigator.clipboard.writeText(symbol); document.getElementById('copySymbolBtn').textContent='اتنسخ ✓'; }
+    catch(e){}
+  });
+});
+el('importBtn').addEventListener('click', async ()=>{
+  const raw = el('symbolArea').value.trim();
+  if(!raw){ alert('الصق الرمز الأول'); return; }
+  const idx = raw.indexOf('-');
+  if(idx===-1){ alert('صيغة الرمز غلط'); return; }
+  const sig = raw.slice(0,idx), encoded = raw.slice(idx+1);
+  if(checksum(encoded) !== sig){ alert('الرمز ده تالف أو ناقص — تأكد إنك نسخته كامل'); return; }
+  try{
+    const data = JSON.parse(b64decode(encoded));
+    if(data.profile){ profile=data.profile; await safeSet('profile',profile); }
+    if(Array.isArray(data.tasks)){ tasks=data.tasks; await safeSet('tasks',tasks); }
+    if(Array.isArray(data.sessions)){ sessions=data.sessions; await safeSet('sessions',sessions); }
+    if(data.archive){ archive=data.archive; await safeSet('archive',archive); }
+    if(typeof data.points==='number'){ points=data.points; await safeSet('points',points); }
+    if(Array.isArray(data.pointsLog)){ pointsLog=data.pointsLog; await safeSet('pointsLog',pointsLog); }
+    if(data.prayerLog){ prayerLog=data.prayerLog; await safeSet('prayerLog',prayerLog); }
+    if(Array.isArray(data.rewards)){ rewards=data.rewards; await safeSet('rewards',rewards); }
+    if(data.lastActiveDate){ lastActiveDate=data.lastActiveDate; await safeSet('lastActiveDate',lastActiveDate); }
+    el('symbolArea').value='';
+    if(document.getElementById('appShell').classList.contains('hidden')){
+      document.getElementById('loginScreen').classList.add('hidden');
+      await enterApp();
+    } else {
+      renderTasks(); drawStats(); renderLog(); renderRewards(); updatePointsUI(); renderPrayerStatus();
+      const initial = profile.name.trim()[0] || '؟';
+      el('sideAvatar').textContent = initial;
+      el('greeting').textContent = 'أهلاً بيك يا ' + profile.name;
+    }
+    alert('تم استيراد بياناتك بنجاح');
+  }catch(e){ alert('مقدرتش أقرأ الرمز ده'); }
+});
+
+boot();
+</script>
+</body>
+</html>
